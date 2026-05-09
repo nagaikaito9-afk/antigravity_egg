@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Egg - 育成ゲーム</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Start Screen -->
+        <div id="start-screen" class="overlay-screen active">
+            <h1 class="glitch" data-text="ANTIGRAVITY EGG">ANTIGRAVITY EGG</h1>
+            <p>仮想ペット育成シミュレーション V2</p>
+            <div class="btn-group">
+                <button id="btn-start-game" class="retro-btn primary">GAME START</button>
+                <button id="btn-tutorial" class="retro-btn info">チュートリアル</button>
+            </div>
+            <p class="small-text">※音声が出ます</p>
+        </div>
+
+        <!-- Tutorial Modal -->
+        <div id="tutorial-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <h2>【遊び方】</h2>
+                <div class="tutorial-text">
+                    <p><b>■ ステータス</b><br>時間が経つと「満腹度」「ごきげん」が下がります。<br>0になると病気になりやすいので注意！</p>
+                    <p><b>■ お世話</b><br>右のコマンドから食事を与えたり、遊んだりしてステータスを管理しましょう。排泄物(💩)が溜まったら「掃除」してください。</p>
+                    <p><b>■ 進化 (全30種以上)</b><br>お世話の仕方、選んだミニゲーム、体重、病気の回数など、様々な条件で30種類以上の形態に進化します！</p>
+                    <p><b>■ ランダムイベント</b><br>突然の雨や、宝物発見など、様々なイベントが起こります。ログに注意しましょう。</p>
+                </div>
+                <button id="btn-close-tutorial" class="retro-btn">閉じる</button>
+            </div>
+        </div>
+
+        <div id="game-container" style="display: none;">
+            <header id="top-bar">
+                <div class="brand">ANTIGRAVITY EGG V2</div>
+                <div id="age-weight-display">
+                    <span class="stat-badge">年齢: <span id="val-age">0</span></span>
+                    <span class="stat-badge">体重: <span id="val-weight">10</span>g</span>
+                    <span class="stat-badge">形態: <span id="val-stage">タマゴ</span></span>
+                </div>
+                <button id="btn-bgm" class="retro-btn small">BGM: ON</button>
+            </header>
+
+            <div id="middle-section">
+                <!-- Left Sidebar: Status -->
+                <aside id="left-sidebar" class="sidebar">
+                    <h2 class="sidebar-title">STATUS</h2>
+
+                    <div class="status-box">
+                        <label>満腹度 (Hunger)</label>
+                        <div class="progress-bar">
+                            <div id="bar-hunger" class="fill"></div>
+                        </div>
+                    </div>
+                    <div class="status-box">
+                        <label>ごきげん (Happiness)</label>
+                        <div class="progress-bar">
+                            <div id="bar-happiness" class="fill"></div>
+                        </div>
+                    </div>
+                    <div class="status-box">
+                        <label>健康 (Health)</label>
+                        <div class="progress-bar">
+                            <div id="bar-health" class="fill"></div>
+                        </div>
+                    </div>
+
+                    <div id="alerts-container">
+                        <!-- Dynamic alerts will be inserted here -->
+                    </div>
+                </aside>
+
+                <!-- Main Screen -->
+                <main id="main-screen">
+                    <div id="screen-environment">
+                        <div class="sky-gradient"></div>
+                        <div class="ground"></div>
+
+                        <div id="pet-container">
+                            <img id="pet-sprite" src="assets/egg_pixel_art_1778242259715.png" alt="Pet">
+                            <div id="sleep-overlay" class="fx-overlay" style="display: none;">
+                                <div class="zzz zzz-1">Z</div>
+                                <div class="zzz zzz-2">z</div>
+                                <div class="zzz zzz-3">z</div>
+                            </div>
+                            <div id="sick-overlay" class="fx-overlay" style="display: none;">
+                                <div class="virus virus-1">🦠</div>
+                                <div class="virus virus-2">🦠</div>
+                            </div>
+                        </div>
+                        <div id="poop-container"></div>
+                        <div id="rain-overlay" style="display: none;"></div>
+                    </div>
+
+                    <!-- Minigame Selection Modal -->
+                    <div id="minigame-menu" class="modal" style="display: none;">
+                        <div class="modal-content">
+                            <h2>ミニゲーム選択</h2>
+                            <button class="retro-btn mg-select-btn" data-mg="jump">【回避】ジャンプゲーム (難易度: 易)</button>
+                            <button class="retro-btn mg-select-btn" data-mg="catch">【収集】キャッチゲーム (難易度: 普)</button>
+                            <button class="retro-btn" id="btn-mg-cancel" style="margin-top: 10px;">キャンセル</button>
+                        </div>
+                    </div>
+
+                    <!-- Minigame Arena -->
+                    <div id="minigame-overlay" style="display: none;">
+                        <div class="mg-header">
+                            <h2 id="mg-title">ミニゲーム</h2>
+                            <span id="mg-score">Score: 0</span>
+                        </div>
+                        <div id="mg-area">
+                            <div id="mg-player"></div>
+                        </div>
+                        <div class="mg-controls">
+                            <p id="mg-instruction">画面をクリックして操作！</p>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Right Sidebar: Actions -->
+                <aside id="right-sidebar" class="sidebar">
+                    <h2 class="sidebar-title">COMMANDS</h2>
+                    <div class="command-grid" id="command-grid">
+                        <!-- Commands generated dynamically by JS -->
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Footer: Logs -->
+            <footer id="bottom-log">
+                <div id="log-container"></div>
+            </footer>
+        </div>
+    </div>
+    <script src="script.js?v=7"></script>
+</body>
+
+</html>
